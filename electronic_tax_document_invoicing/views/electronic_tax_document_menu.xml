@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- menu -->
+    <menuitem id="menu_root_electronic_tax_document" web_icon="electronic_tax_document_invoicing,static/description/icon.png" name="Documento Fiscal Electrónico" groups="electronic_tax_document_invoicing.electronic_tax_document_invoicing_group"/>
+
+    <!-- submenus -->
+    <menuitem id="menu_electronic_tax_document_configuration" name="Configuration" parent="menu_root_electronic_tax_document" action="action_electronic_tax_document_configuration"/>
+
+</odoo>

@@ -1,0 +1,70 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 17.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2020-07-01 00:00-6\n"
+"PO-Revision-Date: 2020-07-31 00:00-6\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: electronic_tax_document_invoicing
+#: model_terms:ir.ui.view,arch_db:electronic_tax_document_invoicing.account_invoice_inherit_view
+msgid "Send & Print"
+msgstr "Enviar e Imprimir"
+
+#. module: electronic_tax_document_invoicing
+#: model_terms:ir.ui.view,arch_db:electronic_tax_document_invoicing.account_invoice_inherit_view
+msgid "Register Payment"
+msgstr "Registrar pago"
+
+#. module: electronic_tax_document_invoicing
+#: model:res.groups,name:electronic_tax_document_invoicing.electronic_tax_document_invoicing_group
+msgid "Electronic Tax Document Invoicing"
+msgstr "Documento Fiscal Electrónico"
+
+#. module: base
+#: model:ir.module.category,name:base.module_category_accounting_and_finance
+msgid "Accounting & Finance"
+msgstr "Contabilidad y Finanzas"
+
+#. module: base
+#: model:ir.module.module,shortdesc:base.module_electronic_tax_document_invoicing
+msgid "Electronic Tax Document Invoicing"
+msgstr "Documento Fiscal Electrónico"
+
+#. module: base
+#: model:ir.module.module,description:base.module_electronic_tax_document_invoicing
+#: model:ir.module.module,summary:base.module_electronic_tax_document_invoicing
+msgid "Manage electronic tax document invoicing"
+msgstr "Gestionar la facturación electrónica de documentos fiscales"
+
+#. module: base
+#. module: electronic_tax_document_invoicing
+#: model:ir.ui.view,arch_db:electronic_tax_document_invoicing.account_invoice_inherit_view
+#: model_terms:ir.ui.view,arch_db:electronic_tax_document_invoicing.account_invoice_inherit_view
+msgid "Cancel"
+msgstr "Anular"
+
+#. module: electronic_tax_document_invoicing
+#: model:ir.actions.act_window,name:electronic_tax_document_invoicing.action_view_etd_account_move_cancellation_form
+#: model_terms:ir.ui.view,arch_db:electronic_tax_document_invoicing.account_move_cancellation_form_view
+msgid "Electronic Tax Document Cancellation"
+msgstr "Anulación de Documento Fiscal Electrónico"
+
+#. module: electronic_tax_document_invoicing
+#: model_terms:ir.ui.view,arch_db:electronic_tax_document_invoicing.account_move_cancellation_form_view
+msgid "Discard"
+msgstr "Descartar"
+
+#. module: electronic_tax_document_invoicing
+#: model_terms:ir.ui.view,arch_db:electronic_tax_document_invoicing.account_move_cancellation_form_view
+msgid "Ok"
+msgstr "Aceptar"
+
+#. module: electronic_tax_document_invoicing
+#: model_terms:ir.ui.view,arch_db:electronic_tax_document_invoicing.account_invoice_inherit_view
+msgid "Credit Note"
+msgstr "Nota de Crédito"

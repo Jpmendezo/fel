@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <template id="electronic_tax_document_invoicing.report_invoice_document" inherit_id="account.report_invoice_document">
+
+    <xpath expr="//div[hasclass('page')]/h2/span[@t-if=&quot;o.move_type == 'out_invoice' and o.state == 'posted'&quot;]" position="replace">
+      <span t-if="o.move_type == 'out_invoice' and o.state == 'posted' and not o.is_etd and not o.is_etd_generated">Invoice</span>
+    </xpath>
+
+    <xpath expr="//div[hasclass('page')]/h2/span[@t-elif=&quot;o.move_type == 'out_invoice' and o.state == 'cancel'&quot;]" position="replace">
+      <span t-elif="o.move_type == 'out_invoice' and o.state == 'cancel' and not o.is_etd and not o.is_etd_generated">Cancelled Invoice</span>
+    </xpath>
+
+    <xpath expr="//div[hasclass('page')]/h2/span[@t-elif=&quot;o.move_type == 'out_refund' and o.state == 'posted'&quot;]" position="replace">
+      <span t-elif="o.move_type == 'out_refund' and o.state == 'posted' and not o.is_etd and not o.is_etd_generated" >Credit Note</span>
+    </xpath>
+
+    <xpath expr="//div[hasclass('page')]/h2/span[@t-elif=&quot;o.move_type == 'out_refund' and o.state == 'cancel'&quot;]" position="replace">
+      <span t-elif="o.move_type == 'out_refund' and o.state == 'cancel' and not o.is_etd and not o.is_etd_generated">Cancelled Credit Note</span>
+    </xpath>
+
+    <xpath expr="//div[hasclass('page')]/h2/span[@t-if=&quot;o.name != '/'&quot;]" position="replace">
+      <span t-if="o.name != '/' and not o.is_etd and not o.is_etd_generated" t-field="o.name" />
+    </xpath>
+
+    <xpath expr="//div[hasclass('page')]/h2/span[@t-if=&quot;o.name != '/' and not o.is_etd and not o.is_etd_generated&quot;]" position="after">
+
+      <span t-if="o.move_type not in ['out_invoice', 'out_refund'] and o.state in ['posted', 'cancel'] and o.is_etd and o.is_etd_generated" t-field="o.number"/>
+
+      <div t-if="o.move_type in ['out_invoice', 'out_refund'] and o.state in ['posted', 'cancel'] and o.is_etd and o.is_etd_generated">
+        <div t-if="o.electronic_tax_document_invoice_type_id.code == 'FCAM'" class="electronic_tax_document_invoice_type">
+          <span>Factura Cambiaria</span>
+        </div>
+        <div t-if="o.electronic_tax_document_invoice_type_id.code == 'FACT'" class="electronic_tax_document_invoice_type">
+          <span>Factura</span>
+        </div>
+        <div t-if="o.electronic_tax_document_invoice_type_id.code == 'NCRE'" class="electronic_tax_document_invoice_type">
+          <span>Nota de Crédito</span>
+        </div>
+        <div t-if="o.electronic_tax_document_invoice_type_id.code == 'ANUL'" class="electronic_tax_document_invoice_type">
+          <span>Anulación</span>
+        </div>
+        <div t-if="o.move_type in ['out_invoice', 'out_refund']" class="electronic_tax_document_invoice_container">
+          <div class="electronic_tax_document_invoice_container__electronic_tax_document_invoice_header">
+            <span class="electronic_tax_document_invoice_header__legend">Documento Tributario Electrónico</span>
+          </div>
+          <div class="electronic_tax_document_invoice_container__electronic_tax_document_invoice_content">
+            <div>
+              <span class="electronic_tax_document_invoice_container__label">Serie: </span>
+              <span class="electronic_tax_document_invoice_container__text" t-field="o.etd_certification_serie"/>
+            </div>
+            <div>
+              <span class="electronic_tax_document_invoice_container__label">No. </span>
+              <span class="electronic_tax_document_invoice_container__text" t-field="o.etd_certification_number"/>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </xpath>
+
+    <xpath expr="//table[hasclass('table')]" position="before">
+      <div t-if="o.is_cancelled and o.is_etd and o.move_type in ['out_invoice', 'out_refund']" class="cancelled">
+        <span class="cancelled__legend">ANULADA</span>
+      </div>
+    </xpath>
+
+  </template>
+
+  <template id="electronic_tax_document_invoice_receipt_footer_report" inherit_id="web.external_layout_boxed">
+
+    <xpath expr="//div[contains(@t-attf-class, 'footer')]/div[hasclass('text-center')]" position="before">
+      <t t-if="o and 'move_type' in o and 'is_etd' in o and 'is_etd_generated' in o">
+        <t t-if="o and 'move_type' in o and o.is_etd and o.is_etd_generated">
+
+          <t t-if="o and 'move_type' in o and 'is_etd' in o and 'is_etd_generated' in o and ('is_reversal' in o or 'is_cancellation' in o)">
+            <t t-if="o.is_etd and o.is_etd_generated and (o.is_reversal or o.is_cancellation)">
+              <t t-if="o.etd_additional_certification_uuid">
+              <t t-set="invoice_origin" t-value="o.get_invoice_origin(o.etd_certification_uuid) if o.is_cancellation else o.get_invoice_origin(o.etd_additional_certification_uuid)"/>
+                <t t-if="invoice_origin">
+                  <div class="etd_authorization_container__fel_origin_container">
+                    <div class="fel_origin_container__content">
+                      <div class="fel_origin_container__content_data">
+                        <div class="etd_authorization_container__etd_authorization_origin_content">
+                          <span class="etd_authorization_origin_content__label">Autorización No. del Documento Origen:</span>
+                          <span class="etd_authorization_origin_content__text" t-esc="invoice_origin.etd_certification_uuid"/>
+                        </div>
+                        <div class="etd_authorization_container__etd_authorization_origin_content">
+                          <span class="etd_authorization_origin_content__label">Serie del Documento Origen:</span>
+                          <span class="etd_authorization_origin_content__text" t-esc="invoice_origin.etd_certification_serie"/>
+                        </div>
+                        <div class="etd_authorization_container__etd_authorization_origin_content">
+                          <span class="etd_authorization_origin_content__label">Número del Documento Origen:</span>
+                          <span class="etd_authorization_origin_content__text" t-esc="invoice_origin.etd_certification_number"/>
+                        </div>
+                        <div class="etd_authorization_container__etd_authorization_origin_content">
+                          <span class="etd_authorization_origin_content__label">Fecha de Certificación del Documento Origen:</span>
+                          <span class="etd_authorization_origin_content__text" t-esc="invoice_origin.etd_certification_datetime"/>
+                        </div>
+                        <t t-if="o.ref">
+                          <div class="etd_authorization_container__etd_authorization_origin_content">
+                            <span class="etd_authorization_origin_content__label">Motivo de Ajuste:</span>
+                            <t t-set="ref_parts" t-value="o.ref.split(',')"/>
+                            <t t-if="len(ref_parts) &gt;= 2">
+                              <span class="etd_authorization_origin_content__text" t-esc="ref_parts[1].strip()"/>
+                            </t>
+                          </div>
+                        </t>
+                      </div>
+                    </div>
+                  </div>
+                </t>
+              </t>
+            </t>
+          </t>
+
+          <div class="electronic_tax_document_authorization_container" t-if="(o.move_type == 'out_invoice' and (o.state in ['posted', 'cancel'])) or (o.move_type == 'out_refund')">
+            <div t-if="o.move_type == 'out_invoice'" class="electronic_tax_document_authorization_container__electronic_tax_document_profit_regime_content">
+              <div t-if="o.electronic_tax_document_phrases">
+                <t t-foreach="o.electronic_tax_document_phrases.split('||')" t-as="electronic_tax_document_phrase">
+                  <span class="electronic_tax_document_phrase__text" t-esc="electronic_tax_document_phrase"/>
+                </t>
+              </div>
+            </div>
+            <div class="electronic_tax_document_authorization_container__fel_container">
+              <div class="fel_container__content">
+                <div class="fel_container__content_data">
+                  <div class="electronic_tax_document_authorization_container__electronic_tax_document_authorization_content">
+                    <span class="electronic_tax_document_authorization_content__label">Certificador:</span>
+                    <span class="electronic_tax_document_authorization_content__text" t-field="o.company_id.electronic_tax_document_configuration_ids.partner_id.name"/>
+                    <span class="electronic_tax_document_authorization_content__label">Nit:</span>
+                    <span class="electronic_tax_document_authorization_content__text" t-field="o.company_id.electronic_tax_document_configuration_ids.partner_id.nit"/>
+                  </div>
+                  <div class="electronic_tax_document_authorization_container__electronic_tax_document_authorization_content">
+                    <span class="electronic_tax_document_authorization_content__label">Autorización No.:</span>
+                    <span class="electronic_tax_document_authorization_content__text" t-field="o.etd_certification_uuid"/>
+                  </div>
+                  <div class="electronic_tax_document_authorization_container__electronic_tax_document_authorization_content">
+                    <span class="electronic_tax_document_authorization_content__label">Fecha de Certificación.</span>
+                    <span class="electronic_tax_document_authorization_content__text" t-field="o.etd_certification_datetime"/>
+                  </div>
+                </div>
+                <div class="fel_container__fel_image">
+                  <img src="/electronic_tax_document_invoicing/static/src/img/fel.png"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </t>
+      </t>
+    </xpath>
+
+  </template>
+
+</odoo>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <record id="account_invoice_inherit_view" model="ir.ui.view">
+    <field name="model">account.move</field>
+    <field name="inherit_id" ref="account.view_move_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//button[@name='action_post']" position="after">
+        <!-- Emit (only electronic tax document invoices) -->
+        <button name="button_emit_electronic_tax_document" 
+                type="object"
+                string='Emitir Documento Electrónico'
+                invisible="hide_emit_etd_form_button or state in ('draft', 'cancel')"
+                class="oe_highlight"
+                groups="account.group_account_invoice"
+                context="{'validate_analytic': True}"/>
+      </xpath>
+      <xpath expr="//button[@name='button_draft']" position="replace">
+        <button name="button_draft" 
+                string="Reset to Draft" 
+                type="object" 
+                groups="account.group_account_invoice"
+                invisible="True"
+                data-hotkey="e"/>
+      </xpath>
+      <xpath expr="//button[@name='action_invoice_sent']" position="replace">
+        <!-- Send (only invoices) -->
+        <button name="action_invoice_sent"
+                type="object"
+                string="Send &amp; Print"
+                invisible="state != 'posted' or is_being_sent or invoice_pdf_report_id or move_type not in ('out_invoice', 'out_refund') or hide_form_buttons"
+                class="oe_highlight"
+                data-hotkey="y"/>                
+      </xpath>
+      <xpath expr="//button[@name='action_register_payment']" position="replace">
+        <!-- Register Payment (only invoices / receipts) -->
+        <button name="action_register_payment" id="account_invoice_payment_btn"
+                type="object" class="oe_highlight"
+                invisible="state != 'posted' or payment_state not in ('not_paid', 'partial') or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt') or hide_form_buttons"
+                context="{'dont_redirect_to_payments': True, 'display_account_trust': True}"
+                string="Register Payment" data-hotkey="g"
+                groups="account.group_account_invoice"/>
+      </xpath>
+      <xpath expr="//button[@name='action_register_payment']" position="after">
+        <!-- Cancel (only electronic tax document invoices) -->
+        <button name="button_show_cancel_invoice_view" 
+                string="Cancel" 
+                type="object" 
+                groups="account.group_account_invoice"
+                invisible="state in ('draft', 'cancel')"/>
+      </xpath>
+      <xpath expr="//button[@name='action_reverse']" position="replace">
+        <!-- Reverse -->
+        <button name="action_reverse" string='Credit Note'
+                type='object' groups="account.group_account_invoice"
+                invisible="move_type not in ('out_invoice', 'in_invoice') or state != 'posted'"/>
+      </xpath>
+
+      <field name="ref" position="after">
+        <field name="is_etd" readonly="state not in 'draft'" invisible="move_type not in ('in_invoice', 'in_refund', 'entry', 'out_invoice', 'out_refund')"/>
+        <field name="is_cancellation" readonly="True" invisible="not is_cancellation"/>
+        <field name="electronic_tax_document_invoice_type_id" readonly="state not in 'draft'" required="is_etd" options="{'no_create': True, 'no_create_edit':True}" domain="[('is_reversal', '=', is_reversal), ('active', '=', True)]" invisible="move_type not in ('in_invoice', 'in_refund', 'entry', 'out_invoice', 'out_refund')"/>
+
+        <field name="etd_certification_uuid" invisible="not etd_certification_uuid or move_type in ('in_invoice', 'in_refund', 'entry') or state in ('draft')"/>
+        <field name="etd_certification_serie" invisible="not etd_certification_serie or move_type in ('in_invoice', 'in_refund', 'entry') or state in ('draft')"/>
+        <field name="etd_certification_number" invisible="not etd_certification_number or move_type in ('in_invoice', 'in_refund', 'entry') or state in ('draft')"/>
+
+        <field name="etd_additional_certification_uuid" invisible="not etd_additional_certification_uuid or (not is_reversal and not is_cancellation) or move_type in ('in_invoice', 'in_refund', 'entry') or state in ('draft')"/>
+        <field name="etd_additional_certification_serie" invisible="not etd_additional_certification_serie or (not is_reversal and not is_cancellation) or move_type in ('in_invoice', 'in_refund', 'entry') or state in ('draft')"/>
+        <field name="etd_additional_certification_number" invisible="not etd_additional_certification_number or (not is_reversal and not is_cancellation) or move_type in ('in_invoice', 'in_refund', 'entry') or state in ('draft')"/>
+
+        <field name="is_reversal" readonly="True" invisible="True"/>
+        <field name="is_cancellation" readonly="True" invisible="True"/>
+        <field name="is_cancelled" readonly="True" invisible="True"/>
+
+        <field name="is_etd_generated" readonly="True" invisible="True"/>
+        <field name="hide_emit_etd_form_button" readonly="True" invisible="True"/>
+        <field name="hide_form_buttons" readonly="True" invisible="True"/>
+      </field>
+    </field>
+  </record>
+
+</odoo>

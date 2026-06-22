@@ -1,0 +1,1 @@
+from .electronic_tax_document import ElectronicTaxDocument
